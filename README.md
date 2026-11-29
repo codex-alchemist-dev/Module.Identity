@@ -6,12 +6,47 @@ Shared identity contracts for CDAX modules: sign-in handoff codes, passkey (WebA
 - Depends on: `Cdax.Core` (`PrincipalKind`), as a submodule and project reference. Nothing else.
 - Licence: AGPL-3.0-only (module exception under the public module API).
 
+## Usage
+
+Handoff codes (sign-in redeem, 60 s, single use, audience-bound):
+
+```csharp
+using Cdax.Core;
+using Cdax.Identity;
+
+IHandoffCodeStore codes = new InMemoryHandoffCodeStore(); // defaults: admin, native
+var who = new SignInIdentity(personId, PrincipalKind.User, deviceId);
+
+string code = await codes.IssueAsync(who, SignInAudiences.Native, DateTimeOffset.UtcNow);
+SignInIdentity? redeemed = await codes.RedeemAsync(code, SignInAudiences.Native, DateTimeOffset.UtcNow);
+// A second redeem, a late redeem or a wrong audience returns null, and the code is burnt.
+```
+
+Passkey challenges (60 s, single use):
+
+```csharp
+IPasskeyChallengeStore challenges = new InMemoryPasskeyChallengeStore();
+PasskeyChallenge issued = await challenges.IssueAsync(DateTimeOffset.UtcNow);
+// Send issued.Id and issued.Challenge to the page. When the assertion arrives:
+string? challenge = await challenges.ConsumeAsync(assertionChallengeId, DateTimeOffset.UtcNow);
+```
+
+Second-factor policy (pure rules, no state):
+
+```csharp
+TwoFactorPolicy effective = TwoFactorRules.Effective(configured, multiHuman: true, publiclyReachable: true);
+bool ok = TwoFactorRules.TryValidate(configured, multiHuman: true, publiclyReachable: true, out string? error);
+bool satisfied = TwoFactorRules.IsSatisfied(effective, elevated, factorsSeen); // two distinct SignInFactorClass values
+```
+
+Custom audiences: `InMemoryHandoffCodeStore.WithAudiences(["console"], capacity)` replaces the defaults.
+
 ## Projects
 
 | Project | Contents |
 |---|---|
-| `Module.Identity.Abstractions` | `SignInAudiences`, `SignInIdentity`, `IHandoffCodeStore`, `IPasskeyChallengeStore`, `IPasskeyAssertionVerifier`, `IPasskeyEnrolment`, `PasskeyCredential`, `IPasskeyCredentialStore`, `IEnrolmentCaller`, `AuthenticatedCaller`, `IAccessTokenVerifier` |
-| `Module.Identity` | `InMemoryHandoffCodeStore` and `InMemoryPasskeyChallengeStore`: bounded, single-use, 60 s, no host assumptions |
+| `Module.Identity.Abstractions` | `SignInFactorClass`, `TwoFactorPolicy`, `SignInAudiences`, `SignInIdentity`, `IHandoffCodeStore`, `IPasskeyChallengeStore`, `IPasskeyAssertionVerifier`, `IPasskeyEnrolment`, `PasskeyCredential`, `IPasskeyCredentialStore`, `IEnrolmentCaller`, `AuthenticatedCaller`, `IAccessTokenVerifier` |
+| `Module.Identity` | `InMemoryHandoffCodeStore`, `InMemoryPasskeyChallengeStore` (bounded, single-use, 60 s, no host assumptions) and `TwoFactorRules` (floor, validation, satisfaction) |
 
 ## Behaviour notes
 
@@ -27,6 +62,10 @@ Shared identity contracts for CDAX modules: sign-in handoff codes, passkey (WebA
 - Roles and groups (depend on approvals and biometric contracts; a later wave), leases, GitHub App and TOTP providers.
 
 ## Build
+
+CI (`.github/workflows/ci.yml`) checks out submodules recursively, then builds, tests and format-verifies in Release.
+
+Targets: net11 now. net10 (LTS) and net12 (preview, advisory) wait on `Cdax.Core` publishing the same targets; it targets only net11 today.
 
 Clone with submodules: `git clone --recurse-submodules`. Needs the .NET 11 SDK (version in `global.json`). `Cdax.Core` comes from the `external/Cdax.Core` submodule. In a program that mounts this repo as a submodule, that program's own Cdax.Core project is used instead, so there is one copy.
 

@@ -10,8 +10,11 @@ namespace Cdax.Identity;
 /// </summary>
 public sealed class InMemoryHandoffCodeStore : IHandoffCodeStore
 {
+    /// <summary>How long a handoff code stays redeemable: 60 seconds.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(60);
+    /// <summary>The default number of codes held before the oldest are evicted.</summary>
     public const int DefaultCapacity = 4096;
+    /// <summary>The longest code value the store accepts, in characters.</summary>
     public const int MaxCodeLength = 256;
 
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
@@ -59,6 +62,7 @@ public sealed class InMemoryHandoffCodeStore : IHandoffCodeStore
         }
     }
 
+    /// <summary>Issues a code bound to <paramref name="audience"/>. The code is returned once; only its SHA-256 hash is stored.</summary>
     public Task<string> IssueAsync(SignInIdentity identity, string audience, DateTimeOffset now, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(identity);
@@ -82,6 +86,7 @@ public sealed class InMemoryHandoffCodeStore : IHandoffCodeStore
         return Task.FromResult(code);
     }
 
+    /// <summary>Redeems a code for <paramref name="audience"/>. Returns null and burns the code on an audience mismatch, expiry or reuse.</summary>
     public Task<SignInIdentity?> RedeemAsync(string code, string audience, DateTimeOffset now, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(code) || code.Length > MaxCodeLength)

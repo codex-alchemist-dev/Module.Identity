@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Module.Identity.slnx
+
+      - name: Build (Release, warnings as errors)
+        run: dotnet build Module.Identity.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/Module.Identity.Tests -c Release --no-build
+
+      - name: Format verify
+        run: dotnet format Module.Identity.slnx --verify-no-changes --no-restore
