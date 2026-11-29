@@ -20,14 +20,31 @@ public sealed class InMemoryHandoffCodeStore : IHandoffCodeStore
     private readonly HashSet<string> _knownAudiences;
 
     /// <param name="capacity">The most codes held at once.</param>
-    /// <param name="knownAudiences">The audiences that may be issued. Defaults to <see cref="SignInAudiences"/>.</param>
-    public InMemoryHandoffCodeStore(int capacity = DefaultCapacity, IEnumerable<string>? knownAudiences = null)
+    /// <remarks>
+    /// Dependency injection resolves this constructor, so it takes no collection parameter (an unregistered <c>IEnumerable&lt;string&gt;</c>
+    /// resolves to an empty one). Use <see cref="WithAudiences"/> to set the audiences.
+    /// </remarks>
+    public InMemoryHandoffCodeStore(int capacity = DefaultCapacity)
+        : this(capacity, new HashSet<string>(StringComparer.Ordinal) { SignInAudiences.Admin, SignInAudiences.Native })
+    {
+    }
+
+    private InMemoryHandoffCodeStore(int capacity, HashSet<string> knownAudiences)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         _capacity = capacity;
-        _knownAudiences = knownAudiences is null
-            ? new HashSet<string>(StringComparer.Ordinal) { SignInAudiences.Admin, SignInAudiences.Native }
-            : new HashSet<string>(knownAudiences, StringComparer.Ordinal);
+        _knownAudiences = knownAudiences;
+    }
+
+    /// <summary>A store that issues codes only for <paramref name="audiences"/>.</summary>
+    /// <param name="audiences">The audiences that may be issued. Must not be empty.</param>
+    /// <param name="capacity">The most codes held at once.</param>
+    public static InMemoryHandoffCodeStore WithAudiences(IEnumerable<string> audiences, int capacity = DefaultCapacity)
+    {
+        ArgumentNullException.ThrowIfNull(audiences);
+        var set = new HashSet<string>(audiences, StringComparer.Ordinal);
+        ArgumentOutOfRangeException.ThrowIfEqual(set.Count, 0);
+        return new InMemoryHandoffCodeStore(capacity, set);
     }
 
     /// <summary>The number of codes held, for tests.</summary>
