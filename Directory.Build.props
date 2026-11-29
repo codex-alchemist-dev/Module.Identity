@@ -1,4 +1,13 @@
 <Project>
+  <!--
+    A host that mounts this repo (Bazaar mounts it at external/Module.Identity) sets CdaxCorePath in its own Directory.Build.props.
+    Import that host file here, so the host's single Cdax.Core is used. Standalone, no host file is found and the nested
+    external/Cdax.Core submodule is used.
+  -->
+  <PropertyGroup>
+    <_HostBuildProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))</_HostBuildProps>
+  </PropertyGroup>
+  <Import Project="$(_HostBuildProps)" Condition="'$(_HostBuildProps)' != ''" />
   <PropertyGroup>
     <!-- Library version (SemVer). Pre-1.0 libraries follow the Bazaar release train until they ship on their own. -->
     <VersionPrefix>0.1.0</VersionPrefix>
