@@ -14,6 +14,7 @@ public static class SignInAudiences
     /// <summary>A native client that redeems a code at the host's handoff endpoint.</summary>
     public const string Native = "native";
 
+    /// <summary>True when <paramref name="audience"/> is one of the shared defaults (<see cref="Admin"/> or <see cref="Native"/>). Ordinal, case sensitive.</summary>
     public static bool IsKnown(string? audience) =>
         string.Equals(audience, Admin, StringComparison.Ordinal) || string.Equals(audience, Native, StringComparison.Ordinal);
 }
@@ -21,6 +22,7 @@ public static class SignInAudiences
 /// <summary>Names of the rate-limit buckets the sign-in routes belong to. Enforcement is the rate-limit module's job.</summary>
 public static class SignInRateLimitBuckets
 {
+    /// <summary>The bucket for sign-in routes.</summary>
     public const string SignIn = "signin";
 }
 
@@ -49,6 +51,7 @@ public interface IHandoffCodeStore
 /// <summary>Issues and consumes WebAuthn challenges. A challenge is single use and short lived.</summary>
 public interface IPasskeyChallengeStore
 {
+    /// <summary>Issues a fresh challenge that expires 60 s after <paramref name="now"/>.</summary>
     Task<PasskeyChallenge> IssueAsync(DateTimeOffset now, CancellationToken ct = default);
 
     /// <summary>Returns the base64url challenge for <paramref name="id"/> and removes it, or null when unknown, used or expired.</summary>
@@ -63,6 +66,7 @@ public interface IPasskeyAssertionVerifier
 {
     /// <param name="challenge">The base64url challenge the assertion must answer.</param>
     /// <param name="assertionJson">The assertion as the page serialised it (the credential response fields, base64url encoded).</param>
+    /// <param name="ct">Cancels the verification.</param>
     Task<SignInIdentity?> VerifyAsync(string challenge, string assertionJson, CancellationToken ct = default);
 }
 
