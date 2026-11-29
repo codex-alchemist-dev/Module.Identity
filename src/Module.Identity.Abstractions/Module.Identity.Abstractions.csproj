@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Contracts for sign-in handoff codes, passkey (WebAuthn) ports and access-token callers. No providers.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Cdax.Core" />
+  </ItemGroup>
+</Project>

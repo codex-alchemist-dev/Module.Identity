@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>In-memory, bounded reference stores for sign-in handoff codes and passkey challenges.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Module.Identity.Abstractions\Module.Identity.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
