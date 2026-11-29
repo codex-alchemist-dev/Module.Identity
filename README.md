@@ -3,7 +3,7 @@
 Shared identity contracts for CDAX modules: sign-in handoff codes, passkey (WebAuthn) ports, passkey credential contracts and access-token callers. Contracts and pure in-memory logic only. Providers (WebAuthn/CBOR, Postgres stores, ASP.NET endpoints, OS and cloud key stores) stay in each program.
 
 - Namespace: `Cdax.Identity` (`Cdax.Identity.Passkeys`, `Cdax.Identity.Http`). Packages: `Module.Identity.Abstractions`, `Module.Identity`.
-- Depends on: `Cdax.Core` (`PrincipalKind`), as a submodule and project reference. Nothing else.
+- Depends on: `Cdax.Core` (`PrincipalKind`), as a submodule and project reference. Nothing else. In a program that mounts this repo, that program's `external/Cdax.Core` is used (one copy).
 - Licence: AGPL-3.0-only (module exception under the public module API).
 
 ## Usage
@@ -65,7 +65,7 @@ Custom audiences: `InMemoryHandoffCodeStore.WithAudiences(["console"], capacity)
 
 CI (`.github/workflows/ci.yml`) checks out submodules recursively, then builds, tests and format-verifies in Release.
 
-Targets: net11 now. net10 (LTS) and net12 (preview, advisory) wait on `Cdax.Core` publishing the same targets; it targets only net11 today.
+Targets: net10 (LTS) and net11 (stable). net12 (preview, advisory) follows `Cdax.Core` once it adds the preview target. CI installs the .NET 10 runtime to run the net10 tests.
 
 Clone with submodules: `git clone --recurse-submodules`. Needs the .NET 11 SDK (version in `global.json`). `Cdax.Core` comes from the `external/Cdax.Core` submodule. In a program that mounts this repo as a submodule, that program's own Cdax.Core project is used instead, so there is one copy.
 
