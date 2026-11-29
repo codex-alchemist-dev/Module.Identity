@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsAotCompatible>true</IsAotCompatible>
     <Description>Contracts for sign-in handoff codes, passkey (WebAuthn) ports and access-token callers. No providers.</Description>
   </PropertyGroup>
@@ -9,7 +9,7 @@
     Cdax.Core project is used, so there is a single Cdax.Core assembly. Standalone, it is this repo's external/Cdax.Core submodule.
   -->
   <PropertyGroup>
-    <CdaxCoreProject Condition="Exists('$(MSBuildThisFileDirectory)../../../../src/Cdax.Core/Cdax.Core.csproj')">$(MSBuildThisFileDirectory)../../../../src/Cdax.Core/Cdax.Core.csproj</CdaxCoreProject>
+    <CdaxCoreProject Condition="Exists('$(MSBuildThisFileDirectory)../../../Cdax.Core/src/Cdax.Core/Cdax.Core.csproj')">$(MSBuildThisFileDirectory)../../../Cdax.Core/src/Cdax.Core/Cdax.Core.csproj</CdaxCoreProject>
     <CdaxCoreProject Condition="'$(CdaxCoreProject)' == ''">$(MSBuildThisFileDirectory)../../external/Cdax.Core/src/Cdax.Core/Cdax.Core.csproj</CdaxCoreProject>
   </PropertyGroup>
   <ItemGroup>
