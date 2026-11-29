@@ -59,9 +59,16 @@ public sealed class HandoffCodeStoreTests
     }
 
     [Fact]
+    public async Task Audience_set_must_not_be_empty()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => InMemoryHandoffCodeStore.WithAudiences([]));
+        await Task.CompletedTask;
+    }
+
+    [Fact]
     public async Task Host_supplied_audiences_replace_the_defaults()
     {
-        var store = new InMemoryHandoffCodeStore(knownAudiences: ["console"]);
+        var store = InMemoryHandoffCodeStore.WithAudiences(["console"]);
         var code = await store.IssueAsync(_who, "console", _t0, TestContext.Current.CancellationToken);
 
         Assert.Equal(_who, await store.RedeemAsync(code, "console", _t0, TestContext.Current.CancellationToken));
