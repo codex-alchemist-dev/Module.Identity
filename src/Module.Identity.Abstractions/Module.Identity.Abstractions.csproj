@@ -4,7 +4,15 @@
     <IsAotCompatible>true</IsAotCompatible>
     <Description>Contracts for sign-in handoff codes, passkey (WebAuthn) ports and access-token callers. No providers.</Description>
   </PropertyGroup>
+  <!--
+    Cdax.Core is one copy per build. In a program that mounts this repo at external/Module.Identity (Bazaar), the program's own
+    Cdax.Core project is used, so there is a single Cdax.Core assembly. Standalone, it is this repo's external/Cdax.Core submodule.
+  -->
+  <PropertyGroup>
+    <CdaxCoreProject Condition="Exists('$(MSBuildThisFileDirectory)../../../../src/Cdax.Core/Cdax.Core.csproj')">$(MSBuildThisFileDirectory)../../../../src/Cdax.Core/Cdax.Core.csproj</CdaxCoreProject>
+    <CdaxCoreProject Condition="'$(CdaxCoreProject)' == ''">$(MSBuildThisFileDirectory)../../external/Cdax.Core/src/Cdax.Core/Cdax.Core.csproj</CdaxCoreProject>
+  </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Cdax.Core" />
+    <ProjectReference Include="$(CdaxCoreProject)" />
   </ItemGroup>
 </Project>

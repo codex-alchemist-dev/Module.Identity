@@ -4,8 +4,6 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Core module kernel (Principal, Scope, PrincipalKind). Extracted separately; pinned to the first published version. -->
-    <PackageVersion Include="Cdax.Core" Version="0.1.1" />
     <!-- Tests: xunit v3 everywhere first (same version the Bazaar repo uses). -->
     <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
   </ItemGroup>
