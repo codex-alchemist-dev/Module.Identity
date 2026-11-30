@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeNet12)' == 'true'">net11.0;net12.0</TargetFrameworks>
     <IsAotCompatible>true</IsAotCompatible>
     <Description>In-memory, bounded reference stores for sign-in handoff codes and passkey challenges.</Description>
   </PropertyGroup>
