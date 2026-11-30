@@ -112,8 +112,12 @@ public interface ISigningKeyService
 /// <summary>Approval for gated operations. With no gate registered the service refuses them.</summary>
 public interface ISigningApprovalGate
 {
-    /// <summary>True when the operation on this purpose is approved.</summary>
-    Task<bool> ApproveAsync(SigningOperation operation, string purpose, string actor, CancellationToken ct);
+    /// <summary>
+    /// True when the operation on this purpose is approved. <paramref name="version"/> is the live key version the operation acts on, so an
+    /// approval is bound to one key generation: a rotation approved for version 1 cannot also rotate version 2. A gate that answers
+    /// "not yet" (the owner has not decided) returns false; the caller retries after the decision.
+    /// </summary>
+    Task<bool> ApproveAsync(SigningOperation operation, string purpose, int version, string actor, CancellationToken ct);
 }
 
 /// <summary>One audit record. Never carries key bytes or message bytes.</summary>
