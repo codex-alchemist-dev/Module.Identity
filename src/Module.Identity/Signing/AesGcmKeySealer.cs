@@ -22,27 +22,28 @@ public sealed class AesGcmKeySealer : IKeySealer
     }
 
     /// <inheritdoc />
-    public byte[] Seal(ReadOnlySpan<byte> plaintext, ReadOnlySpan<byte> associatedData)
+    public ValueTask<byte[]> SealAsync(ReadOnlyMemory<byte> plaintext, ReadOnlyMemory<byte> associatedData, CancellationToken ct)
     {
         var output = new byte[_nonceSize + _tagSize + plaintext.Length];
         var nonce = output.AsSpan(0, _nonceSize);
         RandomNumberGenerator.Fill(nonce);
         using var aes = new AesGcm(_kek, _tagSize);
-        aes.Encrypt(nonce, plaintext, output.AsSpan(_nonceSize + _tagSize), output.AsSpan(_nonceSize, _tagSize), associatedData);
-        return output;
+        aes.Encrypt(nonce, plaintext.Span, output.AsSpan(_nonceSize + _tagSize), output.AsSpan(_nonceSize, _tagSize), associatedData.Span);
+        return ValueTask.FromResult(output);
     }
 
     /// <inheritdoc />
-    public byte[] Unseal(ReadOnlySpan<byte> sealedValue, ReadOnlySpan<byte> associatedData)
+    public ValueTask<byte[]> UnsealAsync(ReadOnlyMemory<byte> sealedValue, ReadOnlyMemory<byte> associatedData, CancellationToken ct)
     {
-        if (sealedValue.Length < _nonceSize + _tagSize)
+        var sealedBytes = sealedValue.Span;
+        if (sealedBytes.Length < _nonceSize + _tagSize)
         {
             throw new CryptographicException("Sealed value is too short.");
         }
 
-        var plain = new byte[sealedValue.Length - _nonceSize - _tagSize];
+        var plain = new byte[sealedBytes.Length - _nonceSize - _tagSize];
         using var aes = new AesGcm(_kek, _tagSize);
-        aes.Decrypt(sealedValue[.._nonceSize], sealedValue[(_nonceSize + _tagSize)..], sealedValue.Slice(_nonceSize, _tagSize), plain, associatedData);
-        return plain;
+        aes.Decrypt(sealedBytes[.._nonceSize], sealedBytes[(_nonceSize + _tagSize)..], sealedBytes.Slice(_nonceSize, _tagSize), plain, associatedData.Span);
+        return ValueTask.FromResult(plain);
     }
 }

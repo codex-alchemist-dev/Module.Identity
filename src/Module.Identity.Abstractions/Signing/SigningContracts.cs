@@ -144,14 +144,14 @@ public interface ISigningAuditSink
     Task WriteAsync(SigningAuditRecord record, CancellationToken ct);
 }
 
-/// <summary>Wraps and unwraps private key bytes under the install's key-encryption key.</summary>
+/// <summary>Wraps and unwraps private key bytes under the install's key-encryption key. Async because a host KEK may sit in a TPM, an OS store or a remote vault.</summary>
 public interface IKeySealer
 {
-    /// <summary>Seals <paramref name="plaintext"/>, binding <paramref name="associatedData"/>.</summary>
-    byte[] Seal(ReadOnlySpan<byte> plaintext, ReadOnlySpan<byte> associatedData);
+    /// <summary>Seals <paramref name="plaintext"/>, binding <paramref name="associatedData"/>. The result carries whatever the host needs to find the KEK again.</summary>
+    ValueTask<byte[]> SealAsync(ReadOnlyMemory<byte> plaintext, ReadOnlyMemory<byte> associatedData, CancellationToken ct);
 
     /// <summary>Opens a sealed value; throws <see cref="System.Security.Cryptography.CryptographicException"/> on any mismatch.</summary>
-    byte[] Unseal(ReadOnlySpan<byte> sealedValue, ReadOnlySpan<byte> associatedData);
+    ValueTask<byte[]> UnsealAsync(ReadOnlyMemory<byte> sealedValue, ReadOnlyMemory<byte> associatedData, CancellationToken ct);
 }
 
 /// <summary>A stored key version. <see cref="SealedPrivateKey"/> is empty once the version is retired.</summary>

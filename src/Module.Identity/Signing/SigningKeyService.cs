@@ -100,7 +100,7 @@ public sealed partial class SigningKeyService : ISigningKeyService, IDisposable
         byte[] privateKey;
         try
         {
-            privateKey = _sealer.Unseal(live.SealedPrivateKey, Aad(info.Purpose, info.Version, info.Algorithm));
+            privateKey = await _sealer.UnsealAsync(live.SealedPrivateKey, Aad(info.Purpose, info.Version, info.Algorithm), ct).ConfigureAwait(false);
         }
         catch (CryptographicException)
         {
@@ -187,7 +187,7 @@ public sealed partial class SigningKeyService : ISigningKeyService, IDisposable
         byte[] sealedKey;
         try
         {
-            sealedKey = _sealer.Seal(privateKey, Aad(purpose, version, algorithm));
+            sealedKey = await _sealer.SealAsync(privateKey, Aad(purpose, version, algorithm), ct).ConfigureAwait(false);
         }
         finally
         {
