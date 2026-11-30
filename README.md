@@ -65,7 +65,7 @@ Custom audiences: `InMemoryHandoffCodeStore.WithAudiences(["console"], capacity)
 
 CI (`.github/workflows/ci.yml`) checks out submodules recursively, then builds, tests and format-verifies in Release.
 
-Targets: net10 (LTS) and net11 (stable). net12 (preview, advisory) follows `Cdax.Core` once it adds the preview target. CI installs the .NET 10 runtime to run the net10 tests.
+Targets: .NET 11 (current stable) and the .NET 12 preview (advisory; follows `Cdax.Core` once it adds the preview target).
 
 Clone with submodules: `git clone --recurse-submodules`. Needs the .NET 11 SDK (version in `global.json`). `Cdax.Core` comes from the `external/Cdax.Core` submodule. In a program that mounts this repo as a submodule, that program's own Cdax.Core project is used instead, so there is one copy.
 
