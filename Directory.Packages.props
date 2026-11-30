@@ -5,6 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Tests: xunit v3 everywhere first (same version the Bazaar repo uses). -->
-    <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
   </ItemGroup>
 </Project>
