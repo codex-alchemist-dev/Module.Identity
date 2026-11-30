@@ -39,6 +39,20 @@ bool ok = TwoFactorRules.TryValidate(configured, multiHuman: true, publiclyReach
 bool satisfied = TwoFactorRules.IsSatisfied(effective, elevated, factorsSeen); // two distinct SignInFactorClass values
 ```
 
+Signing keys (doc 14, PROPOSED): named keys generated inside the service, sealed at rest, with no method that returns a private key.
+
+```csharp
+using Cdax.Identity.Signing;
+
+var svc = new SigningKeyService([new EcdsaP256Engine()], new AesGcmKeySealer(kek32), store, auditSink, approvalGate);
+await svc.CreateAsync("export", SigningAlgorithm.EcdsaP256Sha256, actor: "setup", ct);
+SigningResult sig = await svc.SignAsync("export", bytes, actor: "export-module", ct);   // 64-byte P1363 signature
+bool ok = await svc.VerifyAsync("export", bytes, sig.Signature, version: null, ct);       // any version, so old exports verify
+await svc.RotateAsync("export", actor: "owner", ct);                                      // needs the approval gate; old private key destroyed
+```
+
+`Ed25519` is a contract value only: the .NET base library has no Ed25519, so a host or package must register an `ISigningAlgorithmEngine` for it. Until then the service refuses it with `UnsupportedAlgorithm`. Hosts supply `ISigningKeyStore` (Postgres), `IKeySealer` (over the install KEK), `ISigningAuditSink` and `ISigningApprovalGate`.
+
 Custom audiences: `InMemoryHandoffCodeStore.WithAudiences(["console"], capacity)` replaces the defaults.
 
 ## Projects
