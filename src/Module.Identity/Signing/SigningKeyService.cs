@@ -241,7 +241,7 @@ public sealed partial class SigningKeyService : ISigningKeyService, IDisposable
 
     private async Task RequireApprovalAsync(SigningOperation op, string purpose, SigningKeyInfo info, string actor, CancellationToken ct)
     {
-        var approved = _gate is not null && await _gate.ApproveAsync(op, purpose, actor, ct).ConfigureAwait(false);
+        var approved = _gate is not null && await _gate.ApproveAsync(op, purpose, info.Version, actor, ct).ConfigureAwait(false);
         if (!approved)
         {
             throw await RefuseAsync(op, purpose, info.Version, info.Algorithm, actor, SigningFailure.ApprovalDenied, ct).ConfigureAwait(false);

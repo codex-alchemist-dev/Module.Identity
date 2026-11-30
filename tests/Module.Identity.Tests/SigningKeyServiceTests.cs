@@ -21,9 +21,11 @@ public sealed class SigningKeyServiceTests : IDisposable
     private sealed class Gate(bool answer) : ISigningApprovalGate
     {
         public List<SigningOperation> Asked { get; } = [];
-        public Task<bool> ApproveAsync(SigningOperation operation, string purpose, string actor, CancellationToken ct)
+        public List<int> Versions { get; } = [];
+        public Task<bool> ApproveAsync(SigningOperation operation, string purpose, int version, string actor, CancellationToken ct)
         {
             Asked.Add(operation);
+            Versions.Add(version);
             return Task.FromResult(answer);
         }
     }
@@ -106,6 +108,7 @@ public sealed class SigningKeyServiceTests : IDisposable
         var next = await svc.RotateAsync("export", "owner", Ct);
         Assert.Equal(2, next.Version);
         Assert.Contains(SigningOperation.Rotate, gate.Asked);
+        Assert.Equal([1], gate.Versions);
 
         Assert.True(await svc.VerifyAsync("export", _data, old.Signature, null, Ct));
         Assert.True(await svc.VerifyAsync("export", _data, old.Signature, 1, Ct));
