@@ -1,3 +1,6 @@
 [submodule "external/Cdax.Core"]
 	path = external/Cdax.Core
 	url = https://github.com/codex-alchemist-dev/Cdax.Core
+[submodule "external/Module.Testing"]
+	path = external/Module.Testing
+	url = https://github.com/codex-alchemist-dev/module.testing
