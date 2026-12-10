@@ -1,4 +1,4 @@
-api-version: 1.0.0
+api-version: 1.1.0
 F:Cdax.Identity.SignInAudiences.Admin
 F:Cdax.Identity.SignInAudiences.Native
 F:Cdax.Identity.SignInFactorClass.DeviceBiometric
@@ -25,7 +25,8 @@ F:Cdax.Identity.TwoFactorPolicy.Optional
 F:Cdax.Identity.TwoFactorPolicy.RequiredForAll
 F:Cdax.Identity.TwoFactorPolicy.RequiredForElevated
 M:Cdax.Identity.Http.AuthenticatedCaller.#ctor(System.Guid,System.Guid)
-M:Cdax.Identity.Http.AuthenticatedCaller.Deconstruct(System.Guid&,System.Guid&)
+M:Cdax.Identity.Http.AuthenticatedCaller.#ctor(System.Guid,System.Guid,System.Int32)
+M:Cdax.Identity.Http.AuthenticatedCaller.Deconstruct(System.Guid&,System.Guid&,System.Int32&)
 M:Cdax.Identity.Http.AuthenticatedCaller.Equals(Cdax.Identity.Http.AuthenticatedCaller)
 M:Cdax.Identity.Http.AuthenticatedCaller.Equals(System.Object)
 M:Cdax.Identity.Http.AuthenticatedCaller.GetHashCode()
@@ -113,6 +114,7 @@ M:Cdax.Identity.Signing.SigningResult.Equals(System.Object)
 M:Cdax.Identity.Signing.SigningResult.GetHashCode()
 M:Cdax.Identity.Signing.SigningResult.ToString()
 P:Cdax.Identity.Http.AuthenticatedCaller.DeviceId
+P:Cdax.Identity.Http.AuthenticatedCaller.DeviceRevision
 P:Cdax.Identity.Http.AuthenticatedCaller.HumanId
 P:Cdax.Identity.PasskeyChallenge.Challenge
 P:Cdax.Identity.PasskeyChallenge.ExpiresAt
